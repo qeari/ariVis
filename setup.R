@@ -5,8 +5,10 @@
 #   our git/GH skills along the way
 
 # Guiding questions:
-#   1. Do you see any issues with the colour palettes?
-#   2. What sorts of defaults should we consider for grids, axes, legends?
+#   1. How should we structure this project?
+#   2. What sorts of plots do you use?
+#   3. Do you see any issues with the colour palettes?
+#   4. What sorts of defaults should we consider for grids, axes, legends?
 
 # Rules:
 #   1. Give it a go; don't be afraid to break stuff
@@ -18,7 +20,8 @@ library(purrr)
 library(ggplot2)
 library(scico)      # colour palettes for ggplot
 library(khroma)     # alternative for colour palettes (hex codes)
-# library(vicfont)  # TBD, Victorian fonts
+library(aritheme)   # ARI fonts and theme
+library(cowplot)    # extra for adding logos in margins
 
 # set up some common data sets ----
 #  1. Time series of abundance with lower/upper bounds by group
@@ -125,7 +128,8 @@ ts |>
   ) +
   geom_point() +
   geom_errorbar() +
-  scale_colour_scico_d(palette = "batlow")
+  scale_colour_scico_d(palette = "batlow") +
+  theme_ari()
 
 #   example 2: default categorical (hard to see Species 2)
 ts |>
@@ -137,8 +141,54 @@ ts |>
   scale_colour_scico_d(palette = "batlow", begin = 0, end = 0.7, name = "") +
   xlab("Time step") +
   ylab("Value") +
-  theme_minimal() +
-  theme(legend.position = "bottom")
+  theme_ari()
+
+# example 3: add a logo in the margin (messy!)
+p <- ts |>
+  ggplot(
+    aes(x = x, y = mid, ymin = lower, ymax = upper, col = species)
+  ) +
+  geom_point() +
+  geom_errorbar() +
+  scale_colour_scico_d(palette = "batlow", begin = 0, end = 0.7, name = "") +
+  xlab("Time step") +
+  ylab("Value") +
+  theme_ari()
+cowplot::ggdraw() +
+  cowplot::draw_plot(p) +
+  ari_logo_margin()
+
+# example 4: add a logo within the plot (cleaner)
+ts |>
+  ggplot(
+    aes(x = x, y = mid, ymin = lower, ymax = upper, col = species)
+  ) +
+  geom_point() +
+  geom_errorbar() +
+  scale_colour_scico_d(palette = "batlow", begin = 0, end = 0.7, name = "") +
+  xlab("Time step") +
+  ylab("Value") +
+  theme_ari() +
+  ari_logo_panel()
+
+# example 5: resize and move the logo within the plot, and change to black
+ts |>
+  ggplot(
+    aes(x = x, y = mid, ymin = lower, ymax = upper, col = species)
+  ) +
+  geom_point() +
+  geom_errorbar() +
+  scale_colour_scico_d(palette = "batlow", begin = 0, end = 0.7, name = "") +
+  xlab("Time step") +
+  ylab("Value") +
+  theme_ari() +
+  ari_logo_panel(
+    left = 0.81,
+    right = 0.95,
+    bottom = 0.01,
+    top = 0.15,
+    style = "black"
+  )
 
 # examples of distributional plots ----
 #   example 1: violin plot with semi-overlapping densities
@@ -149,10 +199,9 @@ distrib |>
   ylab("Value") +
   scale_colour_scico_d(palette = "batlow", begin = 0, end = 0.7, name = "") +
   scale_fill_scico_d(palette = "batlow", begin = 0, end = 0.7, name = "") +
-  theme_minimal() +
-  theme(legend.position = "bottom")
+  theme_ari()
 
-#   example 2: faceted plot
+#   example 2: faceted plot, overwrite legend position
 distrib |>
   ggplot(aes(x = year, y = value, fill = group, colour = group)) +
   geom_violin(position = position_dodge(0.4), alpha = 0.5) +
@@ -161,7 +210,7 @@ distrib |>
   scale_colour_scico_d(palette = "batlow", begin = 0, end = 0.7, name = "") +
   scale_fill_scico_d(palette = "batlow", begin = 0, end = 0.7, name = "") +
   facet_wrap( ~ group) +
-  theme_minimal() +
+  theme_ari() +
   theme(legend.position = "none")
 
 #   example 3: lumped years, side-by-side groups
@@ -172,7 +221,7 @@ distrib |>
   ylab("Value") +
   scale_colour_scico_d(palette = "batlow", begin = 0, end = 0.7, name = "") +
   scale_fill_scico_d(palette = "batlow", begin = 0, end = 0.7, name = "") +
-  theme_minimal() +
+  theme_ari() +
   theme(legend.position = "none")
 
 #   example 4: histogram with faceted years and groups
@@ -184,7 +233,7 @@ distrib |>
   scale_colour_scico_d(palette = "batlow", begin = 0, end = 0.7, name = "") +
   scale_fill_scico_d(palette = "batlow", begin = 0, end = 0.7, name = "") +
   facet_grid(group ~ year) +
-  theme_minimal() +
+  theme_ari() +
   theme(legend.position = "none")
 
 # examples of categorical time series plots ----
@@ -195,8 +244,7 @@ categorical |>
   scale_fill_scico_d(palette = "batlow", name = "") +
   xlab("") +
   ylab("") +
-  theme_minimal() +
-  theme(legend.position = "bottom")
+  theme_ari()
 
 # examples of bar plots with multiple groupings ----
 #   example 1: bar plot with two factors
@@ -207,7 +255,7 @@ bars |>
   scale_fill_scico_d(palette = "batlow", begin = 0.2, end = 0.7, name = "") +
   xlab("") +
   ylab("Value") +
-  theme_minimal() +
+  theme_ari() +
   theme(legend.position = "none")
 
 # Optional: how to get hex codes with the khroma package ----
